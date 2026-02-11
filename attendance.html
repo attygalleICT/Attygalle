@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mark Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <div class="container mx-auto p-6 max-w-4xl">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold">Mark Attendance</h1>
+            <a href="dashboard.html" class="text-indigo-600 hover:underline">Back to Dashboard</a>
+        </div>
+
+        <div class="bg-white p-6 rounded-lg shadow-md mb-6 flex flex-col md:flex-row gap-4">
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Select Class</label>
+                <select id="classSelect" class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border" required>
+                    <option value="">Choose Class...</option>
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+            <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                <input type="date" id="attendanceDate"
+                    class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border" required>
+            </div>
+            <div class="flex items-end">
+                <button onclick="loadAttendance()"
+                    class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 h-10 w-full md:w-auto">Load
+                    Students</button>
+            </div>
+        </div>
+
+        <div id="studentListContainer" class="hidden bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-4 bg-gray-50 border-b flex justify-between items-center">
+                <span class="font-semibold text-gray-700">Student List</span>
+                <div class="space-x-2">
+                    <button onclick="markAll(true)" class="text-sm text-green-600 hover:text-green-800">Mark All
+                        Present</button>
+                    <button onclick="markAll(false)" class="text-sm text-red-600 hover:text-red-800">Mark All
+                        Absent</button>
+                </div>
+            </div>
+            <form id="attendanceForm">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+                <div class="p-4 bg-gray-50 border-t flex justify-end">
+                    <button type="submit"
+                        class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 shadow-sm">Save
+                        Attendance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        if (!Auth.check()) window.location.href = 'admin-login.html';
+
+        // Init
+        document.getElementById('attendanceDate').valueAsDate = new Date();
+        const classes = ClassManager.getAll();
+        const classSelect = document.getElementById('classSelect');
+        classes.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            classSelect.appendChild(opt);
+        });
+
+        function loadAttendance() {
+            const classId = document.getElementById('classSelect').value;
+            const date = document.getElementById('attendanceDate').value;
+
+            if (!classId || !date) {
+                alert('Please select both class and date.');
+                return;
+            }
+
+            const students = StudentManager.getAll().filter(s => s.classId == classId);
+            const existingAttendance = AttendanceManager.getByClassAndDate(classId, date);
+
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="2" class="p-4 text-center text-gray-500">No students found in this class.</td></tr>';
+            }
+
+            students.forEach(student => {
+                const record = existingAttendance.find(a => a.studentId === student.id);
+                // Default absent if no record, or check existing
+                const isPresent = record ? record.status === 'Present' : false;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        ${student.name}
+                        <div class="text-xs text-gray-500">${student.id}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <label class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="attendance_${student.id}" class="form-checkbox h-5 w-5 text-indigo-600" ${isPresent ? 'checked' : ''}>
+                            <span class="ml-2 text-gray-700 select-none status-text">${isPresent ? 'Present' : 'Absent'}</span>
+                        </label>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+
+                // Add listener to update text
+                const checkbox = tr.querySelector('input[type="checkbox"]');
+                const statusText = tr.querySelector('.status-text');
+                checkbox.addEventListener('change', (e) => {
+                    statusText.textContent = e.target.checked ? 'Present' : 'Absent';
+                });
+            });
+
+            document.getElementById('studentListContainer').classList.remove('hidden');
+        }
+
+        function markAll(present) {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.checked = present;
+                cb.nextElementSibling.textContent = present ? 'Present' : 'Absent';
+            });
+        }
+
+        document.getElementById('attendanceForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const classId = document.getElementById('classSelect').value;
+            const date = document.getElementById('attendanceDate').value;
+            const checkboxes = document.querySelectorAll('#attendanceTableBody input[type="checkbox"]');
+
+            checkboxes.forEach(cb => {
+                const studentId = cb.name.replace('attendance_', '');
+                AttendanceManager.mark({
+                    date,
+                    classId,
+                    studentId,
+                    status: cb.checked ? 'Present' : 'Absent'
+                });
+            });
+
+            alert('Attendance Saved Successfully!');
+        });
+    </script>
+</body>
+
+</html>

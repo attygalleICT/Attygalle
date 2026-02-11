@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js" defer></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen p-6">
+
+    <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-xl overflow-hidden">
+        <div class="bg-indigo-600 p-6">
+            <h2 class="text-2xl font-bold text-white text-center">Student Registration Form</h2>
+        </div>
+
+        <form id="studentForm" class="p-8 space-y-6">
+            <!-- Hidden ID for updates -->
+            <input type="hidden" id="studentId">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Full Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="name" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Date of Birth -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                    <input type="date" id="dob" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Gender -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                    <select id="gender"
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Student Phone</label>
+                    <input type="tel" id="phone" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Parent Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Parent's Name</label>
+                    <input type="text" id="parentName" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+
+                <!-- Parent Phone -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Parent's Phone</label>
+                    <input type="tel" id="parentPhone" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+            </div>
+
+            <!-- Address -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <textarea id="address" rows="3"
+                    class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Institute -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Institute</label>
+                    <select id="institute" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Select Institute</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <!-- Class -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Class Grade/Subject</label>
+                    <select id="classSelect" required
+                        class="w-full px-4 py-2 border rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        <option value="">Select Class</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="pt-4 flex items-center justify-between">
+                <a href="index.html" class="text-indigo-600 hover:text-indigo-800 font-medium">Back to Home</a>
+                <button type="submit"
+                    class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700 transition duration-300 shadow-md">
+                    Register Now
+                </button>
+            </div>
+        </form>
+
+        <div id="successMessage" class="hidden p-4 bg-green-100 border-t border-green-200 text-center">
+            <h3 class="text-green-800 font-bold text-lg">Registration Successful!</h3>
+            <p class="text-green-600">Your Student ID is: <span id="displayStudentId"
+                    class="font-mono font-bold"></span></p>
+            <p class="text-sm text-gray-500 mt-2">Please save this ID for future updates.</p>
+        </div>
+    </div>
+
+    <!-- Update Section -->
+    <div class="max-w-2xl mx-auto mt-8 bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-4">Already Registered? Update Details</h3>
+        <div class="flex gap-2">
+            <input type="text" id="searchId" placeholder="Enter Registration ID"
+                class="flex-1 px-4 py-2 border rounded-lg">
+            <button onclick="loadStudentForUpdate()"
+                class="bg-gray-800 text-white px-4 py-2 rounded-lg hover:bg-gray-900">Search</button>
+        </div>
+    </div>
+
+</body>
+
+</html>

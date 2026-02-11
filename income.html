@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="container mx-auto p-6 max-w-4xl">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold">Income & Payments</h1>
+            <a href="dashboard.html" class="text-indigo-600 hover:underline">Back to Dashboard</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Add Payment -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-lg font-semibold mb-4">Record Payment</h2>
+                <form id="paymentForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Student</label>
+                        <select id="studentSelect" class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border"
+                            required>
+                            <option value="">Select Student...</option>
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Amount (LKR)</label>
+                        <input type="number" id="amount"
+                            class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Note (e.g. June Fee)</label>
+                        <input type="text" id="note"
+                            class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-green-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700 transition duration-300">
+                        Record Payment
+                    </button>
+                </form>
+            </div>
+
+            <!-- Summary -->
+            <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-center items-center">
+                <h3 class="text-gray-500 font-medium uppercase tracking-wider mb-2">Total Income (Selected Month)</h3>
+                <p class="text-4xl font-bold text-gray-800" id="monthTotal">LKR 0</p>
+
+                <div class="mt-6 w-full">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Filter Month</label>
+                    <input type="month" id="filterMonth"
+                        class="w-full border-gray-300 rounded-md shadow-sm h-10 px-3 border"
+                        onchange="renderPayments()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Payment History</h3>
+            </div>
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Student Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note
+                        </th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTableBody" class="bg-white divide-y divide-gray-200">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        if (!Auth.check()) window.location.href = 'admin-login.html';
+
+        // Init
+        const students = StudentManager.getAll();
+        const studentSelect = document.getElementById('studentSelect');
+        students.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = `${s.name} (${s.id})`;
+            studentSelect.appendChild(opt);
+        });
+
+        const today = new Date();
+        const monthStr = today.toISOString().slice(0, 7); // YYYY-MM
+        document.getElementById('filterMonth').value = monthStr;
+
+        function renderPayments() {
+            const filterValue = document.getElementById('filterMonth').value; // YYYY-MM
+            const [year, month] = filterValue.split('-').map(Number); // month is 1-indexed here? 
+            // format: "2023-10". split -> ["2023", "10"].
+
+            const rawPayments = PaymentManager.getAll();
+            // Filter by month
+            const filtered = rawPayments.filter(p => {
+                const d = new Date(p.date);
+                return d.getFullYear() === year && (d.getMonth() + 1) === month;
+            });
+
+            // Calculate Total
+            const total = filtered.reduce((acc, p) => acc + (parseFloat(p.amount) || 0), 0);
+            document.getElementById('monthTotal').textContent = 'LKR ' + total.toLocaleString();
+
+            const tbody = document.getElementById('paymentTableBody');
+            tbody.innerHTML = '';
+
+            // Sort by date desc
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            const studentMap = {};
+            students.forEach(s => studentMap[s.id] = s.name);
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(p.date).toLocaleDateString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${studentMap[p.studentId] || 'Unknown'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${p.note || '-'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium text-gray-900">LKR ${parseFloat(p.amount).toLocaleString()}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('paymentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const studentId = document.getElementById('studentSelect').value;
+            const amount = document.getElementById('amount').value;
+            const note = document.getElementById('note').value;
+
+            PaymentManager.add({
+                studentId,
+                amount,
+                note,
+                date: new Date().toISOString() // Now
+            });
+
+            renderPayments();
+            e.target.reset();
+            alert('Payment Recorded!');
+        });
+
+        renderPayments(); // Initial load
+    </script>
+</body>
+
+</html>

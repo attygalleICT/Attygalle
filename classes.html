@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Classes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+
+    <div class="container mx-auto p-6 max-w-4xl">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-2xl font-bold">Manage Classes</h1>
+            <a href="dashboard.html" class="text-indigo-600 hover:underline">Back to Dashboard</a>
+        </div>
+
+        <!-- Add Class Form -->
+        <div class="bg-white p-6 rounded-lg shadow-md mb-8">
+            <h2 class="text-lg font-semibold mb-4">Add New Class</h2>
+            <form id="addClassForm" class="flex flex-col md:flex-row gap-4">
+                <input type="text" id="className" placeholder="Class Name (e.g. Grade 10 Science)"
+                    class="flex-1 px-4 py-2 border rounded-lg" required>
+                <input type="number" id="classFee" placeholder="Monthly Fee (LKR)"
+                    class="w-full md:w-32 px-4 py-2 border rounded-lg" required>
+                <button type="submit" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700">Add
+                    Class</button>
+            </form>
+        </div>
+
+        <!-- Classes List -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class
+                            Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fee
+                            (LKR)</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                            Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="classesTableBody" class="bg-white divide-y divide-gray-200">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Check Auth
+        if (!Auth.check()) window.location.href = 'admin-login.html';
+
+        function renderClasses() {
+            const classes = ClassManager.getAll();
+            const tbody = document.getElementById('classesTableBody');
+            tbody.innerHTML = '';
+
+            classes.forEach(cls => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${cls.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${cls.fee}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button onclick="deleteClass('${cls.id}')" class="text-red-600 hover:text-red-900">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('addClassForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('className').value;
+            const fee = document.getElementById('classFee').value;
+            ClassManager.add({ name, fee });
+            renderClasses();
+            e.target.reset();
+        });
+
+        function deleteClass(id) {
+            if (confirm('Are you sure? This will not delete students but references might break.')) {
+                ClassManager.delete(id);
+                renderClasses();
+            }
+        }
+
+        renderClasses();
+    </script>
+
+</body>
+
+</html>

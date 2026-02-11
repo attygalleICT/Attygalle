@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Registration System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 flex items-center justify-center min-h-screen">
+
+    <div class="max-w-4xl w-full bg-white shadow-lg rounded-xl overflow-hidden md:flex">
+        <!-- left side -->
+        <div class="md:w-1/2 gradient-bg p-8 text-white flex flex-col justify-center items-center text-center">
+            <h1 class="text-4xl font-bold mb-4">Welcome</h1>
+            <p class="text-lg">Class Registration & Management System</p>
+            <div class="mt-8">
+                <a href="register.html"
+                    class="px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg shadow-md hover:bg-gray-100 transition duration-300 transform hover:scale-105 block mb-4 w-48 mx-auto">Student
+                    Registration</a>
+                <a href="admin-login.html"
+                    class="px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-indigo-600 transition duration-300 transform hover:scale-105 block w-48 mx-auto">Admin
+                    Login</a>
+            </div>
+        </div>
+
+        <!-- right side -->
+        <div class="md:w-1/2 p-8 flex flex-col justify-center items-center">
+            <img src="https://placehold.co/600x400?text=Online+New+Registration" alt="Illustration"
+                class="w-full max-w-xs mb-6 rounded-lg shadow-md">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Get Started</h2>
+            <p class="text-gray-600 text-center mb-6">Register efficiently for your classes or manage your institute
+                with ease.</p>
+        </div>
+    </div>
+
+</body>
+
+</html>

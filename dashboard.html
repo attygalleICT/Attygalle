@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+    <!-- Navbar -->
+    <nav class="bg-white shadow-md p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Admin Dashboard</h1>
+            <div class="flex items-center space-x-4">
+                <span class="text-gray-600">Welcome, Admin</span>
+                <button onclick="Auth.logout()" class="text-red-500 hover:text-red-700 font-medium">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto p-6">
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                <h3 class="text-gray-500 text-sm font-uppercase">Total Students</h3>
+                <p class="text-3xl font-bold text-gray-800" id="totalStudents">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                <h3 class="text-gray-500 text-sm font-uppercase">Classes</h3>
+                <p class="text-3xl font-bold text-gray-800" id="totalClasses">0</p>
+            </div>
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                <h3 class="text-gray-500 text-sm font-uppercase">Income (This Month)</h3>
+                <p class="text-3xl font-bold text-gray-800" id="monthlyIncome">LKR 0</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <a href="students.html"
+                class="flex items-center justify-center p-6 bg-white rounded-lg shadow hover:shadow-md transition duration-200">
+                <div class="text-center">
+                    <div class="text-blue-500 mb-2">
+                        <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="font-medium text-gray-700">Manage Students</span>
+                </div>
+            </a>
+
+            <a href="classes.html"
+                class="flex items-center justify-center p-6 bg-white rounded-lg shadow hover:shadow-md transition duration-200">
+                <div class="text-center">
+                    <div class="text-green-500 mb-2">
+                        <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="font-medium text-gray-700">Manage Classes</span>
+                </div>
+            </a>
+
+            <a href="attendance.html"
+                class="flex items-center justify-center p-6 bg-white rounded-lg shadow hover:shadow-md transition duration-200">
+                <div class="text-center">
+                    <div class="text-purple-500 mb-2">
+                        <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="font-medium text-gray-700">Mark Attendance</span>
+                </div>
+            </a>
+
+            <a href="income.html"
+                class="flex items-center justify-center p-6 bg-white rounded-lg shadow hover:shadow-md transition duration-200">
+                <div class="text-center">
+                    <div class="text-yellow-500 mb-2">
+                        <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                    </div>
+                    <span class="font-medium text-gray-700">Income Report</span>
+                </div>
+            </a>
+        </div>
+
+    </div>
+
+    <script>
+        // Check Auth
+        if (!Auth.check()) {
+            window.location.href = 'admin-login.html';
+        }
+
+        // Load Stats
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('totalStudents').textContent = StudentManager.getAll().length;
+            document.getElementById('totalClasses').textContent = ClassManager.getAll().length;
+
+            // Calculate Income
+            const payments = PaymentManager.getAll();
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+
+            const total = payments.reduce((acc, p) => {
+                const date = new Date(p.date);
+                if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
+                    return acc + (parseFloat(p.amount) || 0);
+                }
+                return acc;
+            }, 0);
+
+            document.getElementById('monthlyIncome').textContent = 'LKR ' + total.toLocaleString();
+        });
+    </script>
+</body>
+
+</html>
